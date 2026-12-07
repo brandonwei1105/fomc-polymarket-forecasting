@@ -25,7 +25,7 @@ Columbia University, M.S. in Statistics: Advanced Data Analysis capstone (Group 
 - **205 scheduled FOMC meetings (2001–2026)** labelled cut / hold / hike from the Fed's target rate.
 - **Real-time inputs:** macro series (CPI, core PCE, jobs, industrial production, sentiment, GDP) taken from FRED vintages (ALFRED) as first published and used only from their release day; daily rates, credit spreads, stocks and VIX; fed funds futures and the Kuttner (2001) policy surprise.
 - **Polymarket:** daily prices of every outcome from the public Gamma and CLOB endpoints, matched to the model on identical days.
-- **Model:** elastic-net multinomial logit on 29 inputs, 40 daily rows per meeting, penalty chosen on pre-2024 meetings only and frozen, refit after every announcement (walk-forward, no look-ahead).
+- **Models:** an elastic-net multinomial logit, a random forest and XGBoost on the same 29 inputs and 40 daily rows per meeting. Settings are chosen on pre-2024 meetings only (walk-forward validation for the logit, time-ordered 5-fold cross-validation for the trees) and frozen; every model is refit after each announcement (no look-ahead).
 - **Evaluation:** log loss, Brier score and accuracy at fixed horizons; meeting-level bootstrap intervals; an 80% "settle day" race.
 
 ## Repository
@@ -33,20 +33,19 @@ Columbia University, M.S. in Statistics: Advanced Data Analysis capstone (Group 
 | Path | Contents |
 |---|---|
 | `report/` | Final report |
-| `capstone_v4.ipynb` | Notebook for the elastic-net logit analysis (data, cleaning, EDA, model, comparison with Polymarket, validation checks) |
+| `capstone_v5.ipynb` | Final notebook: data, cleaning, EDA, elastic-net logit, random forest and XGBoost (section 4.1), comparison with Polymarket, 17 validation checks |
+| `capstone_v4.ipynb` | Earlier version with the elastic-net logit only (its results are unchanged in v5) |
 | `data/` | Cached raw downloads, so the notebook reruns offline |
-| `outputs/` | Forecasts and result tables (`*_v4.csv`) |
+| `outputs/` | Forecasts and result tables from v4 (`*_v4.csv`); running v5 writes the `*_v5.csv` tables and `figures/v5_*` |
 | `figures/` | Figures, including one per test meeting |
 | `audit_report_v4.md` | Audit of the v4 analysis |
 | `literature.md`, `references.md` | Literature notes and references |
 
-The random forest and XGBoost results in the report come from a later notebook version that is not included here; this notebook covers the logit, whose results are unchanged.
-
 ## Running it
 
 ```bash
-pip install -r requirements.txt
-jupyter notebook capstone_v4.ipynb
+pip install -r requirements.txt xgboost
+jupyter notebook capstone_v5.ipynb
 ```
 
 With the cached `data/` folder no key is needed. To download FRED data from scratch, get a free API key from fred.stlouisfed.org and set it first:
